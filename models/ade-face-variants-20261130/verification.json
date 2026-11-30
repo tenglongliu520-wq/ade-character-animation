@@ -1,0 +1,32 @@
+[
+  {
+    "file": "01-oval\\ade-01-oval.glb",
+    "bytes": 23767128,
+    "sha256": "05ffaee6049e936eb9ffffd05d055674270f9e2fdbee1e6754bb7efbdf627626",
+    "clip": "RowingDance",
+    "seconds": 40.03,
+    "channels": 40,
+    "embedded_images": 5,
+    "synced_eyelid_folds": 2
+  },
+  {
+    "file": "02-soft-v\\ade-02-soft-v.glb",
+    "bytes": 23767136,
+    "sha256": "fcf1e5a3060f4847e7e4fd5dcfdd6bcc33061292a971299c1b78d6f89e06c6ff",
+    "clip": "RowingDance",
+    "seconds": 40.03,
+    "channels": 40,
+    "embedded_images": 5,
+    "synced_eyelid_folds": 2
+  },
+  {
+    "file": "03-rounded-square\\ade-03-rounded-square.glb",
+    "bytes": 23767168,
+    "sha256": "a426c4ab538cd1b8cb601a253ff4536edf901224418c29a364f3678959ad8340",
+    "clip": "RowingDance",
+    "seconds": 40.03,
+    "channels": 40,
+    "embedded_images": 5,
+    "synced_eyelid_folds": 2
+  }
+]
