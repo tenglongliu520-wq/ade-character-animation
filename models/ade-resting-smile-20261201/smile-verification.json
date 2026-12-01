@@ -1,0 +1,14 @@
+{
+  "01-oval": {
+    "corner_height_before": 0.01888,
+    "corner_height_after": 0.02851
+  },
+  "02-soft-v": {
+    "corner_height_before": 0.0223,
+    "corner_height_after": 0.03295
+  },
+  "03-rounded-square": {
+    "corner_height_before": 0.01721,
+    "corner_height_after": 0.02615
+  }
+}
