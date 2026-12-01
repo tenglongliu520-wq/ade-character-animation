@@ -1,0 +1,14 @@
+{
+  "01-oval": {
+    "under_eye_height": 17.8,
+    "mouth_width": 15.0
+  },
+  "02-soft-v": {
+    "under_eye_height": 21.7,
+    "mouth_width": 20.0
+  },
+  "03-rounded-square": {
+    "under_eye_height": 15.7,
+    "mouth_width": 16.0
+  }
+}
