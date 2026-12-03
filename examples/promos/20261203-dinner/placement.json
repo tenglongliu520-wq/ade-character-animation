@@ -1,0 +1,14 @@
+{
+  "clip": "ade-table-overlay.webm",
+  "source_atlas": "assets/actions-20261113/ade-actions-atlas-20261113.png",
+  "video_in_seconds": 7,
+  "duration_seconds": 3,
+  "frame_rate": 30,
+  "size": [
+    720,
+    1280
+  ],
+  "landing_seconds_in_clip": 0.45,
+  "voice_audio_start_seconds_in_clip": 0.58,
+  "voice_sample": "ade-voice/samples/promos/20261203-dinner/ade-table.mp3"
+}
