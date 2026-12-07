@@ -11,3 +11,7 @@
 首页角色在可见、没有对话或输入占用时，每隔 8～15 秒随机做一次待机动作。文字提交后沿用思考状态，`reaction.mjs` 在浏览器侧从常见中文线索选择至多一次内容表情，未命中时保持普通思考。语音朗读继续用已有音量同步口型，纯文字回答和朗读失败时以一次轻点头回应。
 
 接入网站时，将 `expressions.json` 和 `reaction.mjs` 放到 `public/ade-home-3d/expressions/`，使用 `src/web/companion-home.js` 更新首页父窗口桥接，将 `homepage/site-bridge/ade-chat-app.js` 放到 `public/ade-chat-assets/app.js`。桥接仅接受当前对话 iframe 的同源消息。
+
+## HTML 预览
+
+下载 `preview.html` 后直接用浏览器打开。动画嵌在文件内，支持点播 15 个动作、模拟提问后匹配表情，以及每隔 8～15 秒自动切换待机小动作。预览在浏览器本地处理输入。
