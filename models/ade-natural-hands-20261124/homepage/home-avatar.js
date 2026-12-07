@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL = new URL('./ade-f5f63b7.glb', import.meta.url).href;
+const MODEL = new URL('./ade-62bae54.glb', import.meta.url).href;
 const SMOOTH = (value) => {
   const t = Math.min(1, Math.max(0, value));
   return t * t * (3 - 2 * t);
