@@ -1,11 +1,13 @@
 (()=>{
  const home=document.querySelector('#welcomeView'),host=home?.querySelector('.welcome-character'),fallback=host?.querySelector('img');if(!host||!fallback)return;
  const button=document.createElement('button');button.type='button';button.className='mascot-touch';button.setAttribute('aria-label','和阿德打招呼');fallback.before(button);button.append(fallback);
- let renderer,mode='idle',suspended=true,speech=0,speechAt=0;
+ let renderer,mode='idle',suspended=true,speech=0,speechAt=0,drafting=false;
  const avatar={
   media:matchMedia('(prefers-reduced-motion: reduce)'),
   get mode(){return renderer?.mode??mode;},
   setState(value){mode=value;renderer?.setState(value);if(value==='idle')playPending();},
+  setDrafting(value){drafting=value;renderer?.setDrafting(value);},
+  react(name){return renderer?.react(name)??false;},
   setSpeechLevel(value){speech=value;speechAt=performance.now();renderer?.setSpeechLevel(value);},
   setPaused(value){suspended=value;renderer?.setPaused(value);},
   greet(){return renderer?.greet()??false;},
@@ -17,6 +19,7 @@
   try{await next.ready;}catch(error){next.destroy();throw error;}
   renderer=next;
   next.setState(mode);
+  next.setDrafting(drafting);
   if(performance.now()-speechAt<240)next.setSpeechLevel(speech);
   next.setPaused(suspended);
   return true;

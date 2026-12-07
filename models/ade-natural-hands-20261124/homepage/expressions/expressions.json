@@ -1,32 +1,228 @@
 [
   {
-    "id": "greeting", "label": "初见问候", "description": "抬眼、浅笑",
-    "head": [-0.055, 0.075, -0.065], "torsoPitch": 0.025,
-    "weights": {"smile": 0.70, "cheekLift": 0.51, "smileSquint": 0.22, "curiousLift": 0.14}
+    "id": "greeting",
+    "label": "初见问候",
+    "description": "抬眼、浅笑",
+    "head": [
+      -0.055,
+      0.075,
+      -0.065
+    ],
+    "torsoPitch": 0.025,
+    "weights": {
+      "smile": 0.7,
+      "cheekLift": 0.51,
+      "smileSquint": 0.22,
+      "curiousLift": 0.14
+    }
   },
   {
-    "id": "idle", "label": "安静待机", "description": "眼神放松、嘴角自然",
-    "head": [0, 0, 0], "torsoPitch": 0,
-    "weights": {"smile": 0.20, "cheekLift": 0.10}
+    "id": "idle",
+    "label": "安静待机",
+    "description": "眼神放松、嘴角自然",
+    "head": [
+      0,
+      0,
+      0
+    ],
+    "torsoPitch": 0,
+    "weights": {
+      "smile": 0.2,
+      "cheekLift": 0.1
+    }
   },
   {
-    "id": "listening", "label": "认真倾听", "description": "目光回正、稍微前倾",
-    "head": [0.086, 0, -0.050], "torsoPitch": 0.082,
-    "weights": {"smile": 0.12, "cheekLift": 0.03, "curiousLift": 0.20}
+    "id": "listening",
+    "label": "认真倾听",
+    "description": "目光回正、稍微前倾",
+    "head": [
+      0.086,
+      0,
+      -0.05
+    ],
+    "torsoPitch": 0.082,
+    "weights": {
+      "smile": 0.12,
+      "cheekLift": 0.03,
+      "curiousLift": 0.2
+    }
   },
   {
-    "id": "thinking", "label": "稍作思考", "description": "微偏头、视线移开",
-    "head": [-0.065, -0.115, 0.205], "torsoPitch": 0,
-    "weights": {"smile": 0.03, "curiousLift": 0.57, "glanceRight": 0.70}
+    "id": "thinking",
+    "label": "稍作思考",
+    "description": "微偏头、视线移开",
+    "head": [
+      -0.065,
+      -0.115,
+      0.205
+    ],
+    "torsoPitch": 0,
+    "weights": {
+      "smile": 0.03,
+      "curiousLift": 0.57,
+      "glanceRight": 0.7
+    }
   },
   {
-    "id": "speaking", "label": "开口回答", "description": "看向用户、自然张口",
-    "head": [-0.01, 0.035, 0.02], "torsoPitch": 0.024,
-    "weights": {"smile": 0.44, "smileOpen": 0.82, "cheekLift": 0.33, "curiousLift": 0.11}
+    "id": "speaking",
+    "label": "开口回答",
+    "description": "看向用户、自然张口",
+    "head": [
+      -0.01,
+      0.035,
+      0.02
+    ],
+    "torsoPitch": 0.024,
+    "weights": {
+      "smile": 0.44,
+      "smileOpen": 0.82,
+      "cheekLift": 0.33,
+      "curiousLift": 0.11
+    }
   },
   {
-    "id": "completed", "label": "练习完成", "description": "笑意加深、轻点头",
-    "head": [0.105, -0.02, -0.07], "torsoPitch": 0.04,
-    "weights": {"smile": 0.96, "smileOpen": 0.36, "cheekLift": 0.70, "smileSquint": 0.67, "blink": 0.25}
+    "id": "completed",
+    "label": "练习完成",
+    "description": "笑意加深、轻点头",
+    "head": [
+      0.105,
+      -0.02,
+      -0.07
+    ],
+    "torsoPitch": 0.04,
+    "weights": {
+      "smile": 0.96,
+      "smileOpen": 0.36,
+      "cheekLift": 0.7,
+      "smileSquint": 0.67,
+      "blink": 0.25
+    }
+  },
+  {
+    "id": "idleGlance",
+    "label": "待机 · 移视线",
+    "description": "眼睛短暂看向一侧",
+    "head": [
+      0,
+      0.07,
+      0.02
+    ],
+    "torsoPitch": 0,
+    "weights": {
+      "smile": 0.2,
+      "cheekLift": 0.1,
+      "glanceLeft": 0.51
+    }
+  },
+  {
+    "id": "idleTilt",
+    "label": "待机 · 微偏头",
+    "description": "头轻轻偏向一侧",
+    "head": [
+      0.015,
+      -0.04,
+      0.115
+    ],
+    "torsoPitch": 0.015,
+    "weights": {
+      "smile": 0.24,
+      "cheekLift": 0.12
+    }
+  },
+  {
+    "id": "idleLift",
+    "label": "待机 · 抬眼",
+    "description": "抬头回望用户",
+    "head": [
+      -0.078,
+      0.015,
+      0
+    ],
+    "torsoPitch": 0,
+    "weights": {
+      "smile": 0.23,
+      "cheekLift": 0.12,
+      "curiousLift": 0.35
+    }
+  },
+  {
+    "id": "idleSmile",
+    "label": "待机 · 浅笑",
+    "description": "嘴角与苹果肌轻抬",
+    "head": [
+      0.015,
+      0.03,
+      -0.03
+    ],
+    "torsoPitch": 0,
+    "weights": {
+      "smile": 0.74,
+      "cheekLift": 0.45,
+      "smileSquint": 0.26
+    }
+  },
+  {
+    "id": "surprised",
+    "label": "轻惊讶",
+    "description": "短暂扬眉、轻张嘴",
+    "head": [
+      -0.1,
+      0.025,
+      -0.045
+    ],
+    "torsoPitch": -0.018,
+    "weights": {
+      "curiousLift": 1,
+      "smileOpen": 0.76,
+      "smile": 0.08
+    }
+  },
+  {
+    "id": "concerned",
+    "label": "认真关切",
+    "description": "收住笑意、轻微前倾",
+    "head": [
+      0.105,
+      0,
+      -0.092
+    ],
+    "torsoPitch": 0.09,
+    "weights": {
+      "curiousLift": 0.24,
+      "smile": 0.01,
+      "cheekLift": 0.02
+    }
+  },
+  {
+    "id": "encouraging",
+    "label": "鼓励",
+    "description": "笑意加深、点一下头",
+    "head": [
+      0.058,
+      0.045,
+      0.027
+    ],
+    "torsoPitch": 0.035,
+    "weights": {
+      "smile": 0.96,
+      "smileOpen": 0.31,
+      "cheekLift": 0.68,
+      "smileSquint": 0.44
+    }
+  },
+  {
+    "id": "textReply",
+    "label": "文字回应",
+    "description": "看着用户，轻点头",
+    "head": [
+      0.048,
+      0.009,
+      0.017
+    ],
+    "torsoPitch": 0.03,
+    "weights": {
+      "smile": 0.42,
+      "cheekLift": 0.23
+    }
   }
 ]

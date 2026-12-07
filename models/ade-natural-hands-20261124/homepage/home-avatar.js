@@ -5,6 +5,8 @@ const MODEL = new URL('./ade-c61c579.glb', import.meta.url).href;
 const EXPRESSIONS = new URL('./expressions/expressions.json', import.meta.url).href;
 const MODE_POSES = { idle: 'idle', listen: 'listening', think: 'thinking', talk: 'speaking' };
 const ACTION_POSES = { hello: 'greeting', think: 'thinking', complete: 'completed' };
+const IDLE_POSES = ['idleGlance', 'idleTilt', 'idleLift', 'idleSmile'];
+const REACTIONS = { surprised: .58, concerned: 1.14, encouraging: .96, textReply: .78 };
 const SMOOTH = (value) => {
   const t = Math.min(1, Math.max(0, value));
   return t * t * (3 - 2 * t);
@@ -18,6 +20,9 @@ export class HomeAdeAvatar {
     this.paused = true;
     this.visible = true;
     this.time = 0;
+    this.drafting = false;
+    this.modeAt = 0;
+    this.idleAt = 8 + Math.random() * 7;
     this.speech = { level: 0, at: 0 };
     this.frame = 0;
     this.last = 0;
@@ -114,8 +119,47 @@ export class HomeAdeAvatar {
     const next = ['listen', 'talk', 'think', 'idle'].includes(mode) ? mode : 'idle';
     const changed = next !== this.mode;
     this.mode = next;
-    if (changed && next !== 'idle') this.finishAction();
+    if (changed) {
+      this.modeAt = this.time;
+      this.expressionCue = null;
+      this.resetIdleTimer();
+      if (next !== 'idle') this.finishAction();
+    }
     this.schedule();
+  }
+
+  resetIdleTimer() {
+    this.idleAt = this.time + 8 + Math.random() * 7;
+  }
+
+  setDrafting(drafting) {
+    if (this.drafting === drafting) return;
+    this.drafting = drafting;
+    if (drafting && IDLE_POSES.includes(this.expressionCue?.id)) this.expressionCue = null;
+    this.resetIdleTimer();
+  }
+
+  react(id) {
+    if (!Object.prototype.hasOwnProperty.call(REACTIONS, id) || !this.poses?.has(id)) return false;
+    if (this.paused || this.media.matches || document.hidden || !this.visible ||
+        this.mode !== (id === 'textReply' ? 'idle' : 'think')) return false;
+    this.expressionCue = { id, elapsed: 0, duration: REACTIONS[id] };
+    this.resetIdleTimer();
+    this.schedule();
+    return true;
+  }
+
+  advanceCue(dt) {
+    if (this.expressionCue) {
+      this.expressionCue.elapsed += Math.min(dt, .10);
+      if (this.expressionCue.elapsed >= this.expressionCue.duration) this.expressionCue = null;
+    }
+    if (this.mode !== 'idle' || this.drafting || this.active || this.expressionCue || this.time < this.idleAt) return;
+    const choices = IDLE_POSES.filter((id) => id !== this.lastIdlePose);
+    const id = choices[Math.floor(Math.random() * choices.length)];
+    this.lastIdlePose = id;
+    this.expressionCue = { id, elapsed: 0, duration: 1.18 };
+    this.resetIdleTimer();
   }
 
   setSpeechLevel(level) {
@@ -126,6 +170,10 @@ export class HomeAdeAvatar {
   setPaused(paused) {
     if (this.paused === paused) return;
     this.paused = paused;
+    if (paused) {
+      this.expressionCue = null;
+      this.resetIdleTimer();
+    }
     this.last = 0;
     this.schedule();
   }
@@ -140,6 +188,8 @@ export class HomeAdeAvatar {
     if (this.paused || this.media.matches || this.mode !== 'idle' || this.active ||
         !this.model || (!playback && !durations[name])) return false;
     const duration = playback?.getClip().duration ?? durations[name];
+    this.expressionCue = null;
+    this.resetIdleTimer();
     this.active = { name, elapsed: 0, duration, playback };
     playback?.reset().setLoop(THREE.LoopOnce, 1).setEffectiveWeight(0).play();
     if (playback) playback.clampWhenFinished = true;
@@ -160,28 +210,38 @@ export class HomeAdeAvatar {
   }
 
   renderFace(now, blend) {
-    const poseId = (this.active && ACTION_POSES[this.active.name]) || MODE_POSES[this.mode];
-    const pose = this.poses.get(poseId);
+    const baseId = (this.active && ACTION_POSES[this.active.name]) || MODE_POSES[this.mode];
+    const base = this.poses.get(baseId);
+    const cue = this.expressionCue;
+    const pose = cue ? this.poses.get(cue.id) : base;
+    const elapsed = cue?.elapsed ?? 0;
+    const envelope = cue ? SMOOTH(elapsed / .14) * SMOOTH((cue.duration - elapsed) / .21) : 1;
     const blink = Math.max(0, 1 - Math.abs((this.time % 4.8) - 4.55) / .11);
     const speech = now - this.speech.at < 240 ? this.speech.level : 0;
     for (const { name, index, node } of this.faceChannels) {
-      let target = pose.weights[name] ?? 0;
+      const baseWeight = base.weights[name] ?? 0;
+      let target = baseWeight + ((pose.weights[name] ?? 0) - baseWeight) * envelope;
       if (name === 'blink') target = Math.max(target, blink);
       if (name === 'smileOpen' && this.mode === 'talk') target *= speech;
       const values = node.morphTargetInfluences;
       values[index] += (target - values[index]) * blend;
     }
     if (!this.active?.playback) {
-      const [pitch, yaw, roll] = pose.head;
-      const progress = this.active?.name === 'complete' ? this.active.elapsed / this.active.duration : 0;
-      const nod = .14 * Math.sin(Math.PI * Math.min(progress, 1)) ** 2;
+      const [pitch, yaw, roll] = base.head.map((value, index) => value + (pose.head[index] - value) * envelope);
+      let nod = 0;
+      if (this.active?.name === 'complete') nod = .14 * Math.sin(Math.PI * Math.min(this.active.elapsed / this.active.duration, 1)) ** 2;
+      if (cue && ['concerned', 'encouraging', 'textReply'].includes(cue.id)) nod = .10 * envelope;
+      if (this.mode === 'listen') {
+        const listeningElapsed = this.time - this.modeAt;
+        nod += .075 * SMOOTH((listeningElapsed - .75) / .18) * SMOOTH((1.33 - listeningElapsed) / .22);
+      }
       this.head.rotation.x += (pitch + nod - this.head.rotation.x) * blend;
       this.head.rotation.y += (yaw - this.head.rotation.y) * blend;
       this.head.rotation.z += (roll - this.head.rotation.z) * blend;
-      const torsoPitch = pose.torsoPitch + Math.sin(this.time * 1.9) * .006;
+      const torsoPitch = base.torsoPitch + (pose.torsoPitch - base.torsoPitch) * envelope + Math.sin(this.time * 1.9) * .006;
       this.torso.rotation.x += (torsoPitch - this.torso.rotation.x) * blend;
     }
-    this.host.dataset.expressionState = poseId;
+    this.host.dataset.expressionState = cue?.id || baseId;
   }
 
   schedule() {
@@ -213,6 +273,7 @@ export class HomeAdeAvatar {
         }
         if (elapsed >= action.duration) this.finishAction();
       }
+      this.advanceCue(dt);
       this.renderFace(now, 1 - Math.exp(-dt * 14));
     } else this.last = 0;
     this.renderer.render(this.scene, this.camera);
