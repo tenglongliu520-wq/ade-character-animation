@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
-const MODEL = new URL('./ade-84aedc8.glb', import.meta.url).href;
+const MODEL = new URL('./ade-f5f63b7.glb', import.meta.url).href;
 const SMOOTH = (value) => {
   const t = Math.min(1, Math.max(0, value));
   return t * t * (3 - 2 * t);
@@ -30,9 +30,10 @@ export class HomeAdeAvatar {
 
     this.scene.add(new THREE.HemisphereLight(0xfff6ee, 0xe7dec9, 2.30));
     for (const [color, intensity, position] of [
-      [0xffe2c9, 1.65, [-3, 4.4, 3.1]],
+      [0xffe2c9, 1.45, [-3, 4.4, 3.1]],
       [0xeaf2ff, .48, [2.5, 2.9, 3]],
       [0xfff2e7, .9, [0, 1.6, 5]],
+      [0xffffff, .30, [0, .35, 3.5]],
       [0xffddb0, .72, [1.5, 3.8, -2]],
     ]) {
       const light = new THREE.DirectionalLight(color, intensity);

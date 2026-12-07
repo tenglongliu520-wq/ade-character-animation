@@ -2,9 +2,9 @@
 
 ## 得体说网页版首页
 
-首页复用 `ade-rowing-minute.glb` 的 2026-11-26 转身修复版（84aedc8039f02a96fde01307fffc2240cdd10446），取中性姿势，点击时才播放招呼或小动作。透明底图 `homepage/ade-poster.webp` 来自同一个模型。浏览器同时保留暂停、减少动态和对话状态驱动的表情。
+首页模型 `homepage/ade-f5f63b7.glb` 基于 `ade-rowing-minute.glb` 的 2026-11-26 转身修复版（84aedc8039f02a96fde01307fffc2240cdd10446）。2026-12-07 将脸部贴图中的腮红颜色向原肤色混合 38%，调低偏上的暖色主光，并在正面偏下增加少量中性柔光。透明底图 `homepage/ade-poster.webp` 由同一模型和灯光渲染。首页取中性姿势，点击时才播放招呼或小动作，并保留暂停、减少动态和对话状态驱动的表情。
 
-接入时，把 `homepage/home-avatar.js` 和 `homepage/ade-poster.webp` 放入站点的 `public/ade-home-3d/`，将 `ade-rowing-minute.glb` 复制为该目录下的 `ade-84aedc8.glb`，同时复制现有的 `vendor/`。页面在加载首页脚本前，通过 import map 将 `three` 映射到 `/ade-home-3d/vendor/three.module.js`。`homepage/mascot-motion.js` 接管 `#welcomeView .welcome-character` 并保留 `adeAvatar` 接口。首页图片地址使用 `/ade-home-3d/ade-poster.webp`。
+接入时，把 `homepage/home-avatar.js`、`homepage/ade-f5f63b7.glb` 和 `homepage/ade-poster.webp` 放入站点的 `public/ade-home-3d/`，同时复制现有的 `vendor/`。页面在加载首页脚本前，通过 import map 将 `three` 映射到 `/ade-home-3d/vendor/three.module.js`。`homepage/mascot-motion.js` 接管 `#welcomeView .welcome-character` 并保留 `adeAvatar` 接口。首页图片地址使用 `/ade-home-3d/ade-poster.webp`。
 
 ## 双桨舞
 
