@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
 const MODEL = new URL('./ade-c61c579.glb', import.meta.url).href;
+const EXPRESSIONS = new URL('./expressions/expressions.json', import.meta.url).href;
+const MODE_POSES = { idle: 'idle', listen: 'listening', think: 'thinking', talk: 'speaking' };
+const ACTION_POSES = { hello: 'greeting', think: 'thinking', complete: 'completed' };
 const SMOOTH = (value) => {
   const t = Math.min(1, Math.max(0, value));
   return t * t * (3 - 2 * t);
@@ -62,8 +65,17 @@ export class HomeAdeAvatar {
   }
 
   async load() {
-    const result = await new GLTFLoader().loadAsync(MODEL);
+    const [result, profiles] = await Promise.all([
+      new GLTFLoader().loadAsync(MODEL),
+      fetch(EXPRESSIONS).then((response) => {
+        if (!response.ok) throw new Error('Ade expression profiles could not load');
+        return response.json();
+      }),
+    ]);
+    this.poses = new Map(profiles.map((profile) => [profile.id, profile]));
+    this.faceWeights = [...new Set(profiles.flatMap((profile) => Object.keys(profile.weights)))];
     this.modelAttach(result);
+    this.renderFace(performance.now(), 1);
     this.resize();
     this.renderer.render(this.scene, this.camera);
   }
@@ -73,9 +85,13 @@ export class HomeAdeAvatar {
     this.scene.add(this.model);
     this.head = this.model.getObjectByName('Head_expression_pivot');
     this.torso = this.model.getObjectByName('Upper_body_balance');
-    this.morphs = [];
+    this.faceChannels = [];
     this.model.traverse((node) => {
-      if (node.morphTargetDictionary) this.morphs.push(node);
+      if (!node.morphTargetDictionary) return;
+      for (const name of this.faceWeights) {
+        const index = node.morphTargetDictionary[name];
+        if (index !== undefined) this.faceChannels.push({ name, index, node });
+      }
     });
     const dance = result.animations.find((clip) => clip.name === 'RowingDance');
     if (!this.head || !this.torso || !dance) throw new Error('Ade model is missing its animation nodes');
@@ -95,8 +111,10 @@ export class HomeAdeAvatar {
   }
 
   setState(mode) {
-    this.mode = ['listen', 'talk', 'think', 'idle'].includes(mode) ? mode : 'idle';
-    if (this.mode === 'talk') this.finishAction();
+    const next = ['listen', 'talk', 'think', 'idle'].includes(mode) ? mode : 'idle';
+    const changed = next !== this.mode;
+    this.mode = next;
+    if (changed && next !== 'idle') this.finishAction();
     this.schedule();
   }
 
@@ -117,9 +135,9 @@ export class HomeAdeAvatar {
   }
 
   playAction(name) {
-    const durations = { think: 2.0, turn: 2.05 };
+    const durations = { think: 2.0, turn: 2.05, complete: 1.35 };
     const playback = this.clips?.get(name);
-    if (this.paused || this.media.matches || this.mode === 'talk' || this.active ||
+    if (this.paused || this.media.matches || this.mode !== 'idle' || this.active ||
         !this.model || (!playback && !durations[name])) return false;
     const duration = playback?.getClip().duration ?? durations[name];
     this.active = { name, elapsed: 0, duration, playback };
@@ -138,20 +156,32 @@ export class HomeAdeAvatar {
     this.head.rotation.set(0, 0, 0);
     this.torso.rotation.set(0, 0, 0);
     delete this.host.dataset.motionState;
+    this.host.dispatchEvent(new Event('ade-action-finished'));
   }
 
-  renderFace(now) {
+  renderFace(now, blend) {
+    const poseId = (this.active && ACTION_POSES[this.active.name]) || MODE_POSES[this.mode];
+    const pose = this.poses.get(poseId);
     const blink = Math.max(0, 1 - Math.abs((this.time % 4.8) - 4.55) / .11);
-    const talking = this.mode === 'talk' && now - this.speech.at < 240 ? this.speech.level : 0;
-    const thinking = this.mode === 'think' || this.active?.name === 'think';
-    for (const node of this.morphs) {
-      for (const [name, value] of [['blink', blink], ['smileOpen', talking],
-        ['smile', .27 + talking * .5], ['cheekLift', .22 + talking * .3],
-        ['curiousLift', thinking ? .34 : 0]]) {
-        const index = node.morphTargetDictionary[name];
-        if (index !== undefined) node.morphTargetInfluences[index] = value;
-      }
+    const speech = now - this.speech.at < 240 ? this.speech.level : 0;
+    for (const { name, index, node } of this.faceChannels) {
+      let target = pose.weights[name] ?? 0;
+      if (name === 'blink') target = Math.max(target, blink);
+      if (name === 'smileOpen' && this.mode === 'talk') target *= speech;
+      const values = node.morphTargetInfluences;
+      values[index] += (target - values[index]) * blend;
     }
+    if (!this.active?.playback) {
+      const [pitch, yaw, roll] = pose.head;
+      const progress = this.active?.name === 'complete' ? this.active.elapsed / this.active.duration : 0;
+      const nod = .14 * Math.sin(Math.PI * Math.min(progress, 1)) ** 2;
+      this.head.rotation.x += (pitch + nod - this.head.rotation.x) * blend;
+      this.head.rotation.y += (yaw - this.head.rotation.y) * blend;
+      this.head.rotation.z += (roll - this.head.rotation.z) * blend;
+      const torsoPitch = pose.torsoPitch + Math.sin(this.time * 1.9) * .006;
+      this.torso.rotation.x += (torsoPitch - this.torso.rotation.x) * blend;
+    }
+    this.host.dataset.expressionState = poseId;
   }
 
   schedule() {
@@ -180,16 +210,10 @@ export class HomeAdeAvatar {
           this.mixer.update(dt);
         } else if (action.name === 'turn') {
           this.model.rotation.y = 1.42 * Math.sin(Math.PI * Math.min(1, elapsed / action.duration)) ** 2;
-        } else {
-          this.head.rotation.z = .19 * weight;
-          this.head.rotation.y = -.12 * weight;
         }
         if (elapsed >= action.duration) this.finishAction();
       }
-      if (!this.active?.playback) {
-        this.torso.rotation.x = Math.sin(this.time * 1.9) * .006;
-        this.renderFace(now);
-      }
+      this.renderFace(now, 1 - Math.exp(-dt * 14));
     } else this.last = 0;
     this.renderer.render(this.scene, this.camera);
     if (moving) this.schedule();

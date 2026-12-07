@@ -4,7 +4,7 @@
 
 首页模型 `homepage/ade-c61c579.glb` 基于 `ade-rowing-minute.glb` 的 2026-11-26 转身修复版（84aedc8039f02a96fde01307fffc2240cdd10446）。2026-12-07 将脸部贴图中的腮红颜色向原肤色混合 38%，调低偏上的暖色主光，并在正面偏下增加少量中性柔光。基于 ebc8bd7 的 `ade-f5f63b7.glb`，通过 `homepage/build_face_fill.py` 给正脸肤色增加柔光。相比 8383f37 的下半脸补光版，本轮把少量补光扩展到脸颊和眼下，同时略微提亮下巴。透明底图 `homepage/ade-poster.webp` 由同一模型和灯光渲染。首页取中性姿势，点击时才播放招呼或小动作，并保留暂停、减少动态和对话状态驱动的表情。
 
-接入时，把 `homepage/home-avatar.js`、`homepage/ade-c61c579.glb` 和 `homepage/ade-poster.webp` 放入站点的 `public/ade-home-3d/`，同时复制现有的 `vendor/`。页面在加载首页脚本前，通过 import map 将 `three` 映射到 `/ade-home-3d/vendor/three.module.js`。`homepage/mascot-motion.js` 接管 `#welcomeView .welcome-character` 并保留 `adeAvatar` 接口。首页图片地址使用 `/ade-home-3d/ade-poster.webp`。
+接入时，把 `homepage/home-avatar.js`、`homepage/ade-c61c579.glb` 和 `homepage/ade-poster.webp` 放入站点的 `public/ade-home-3d/`，同时复制现有的 `vendor/` 和 `homepage/expressions/expressions.json`，表情数据应位于 `public/ade-home-3d/expressions/expressions.json`。页面在加载首页脚本前，通过 import map 将 `three` 映射到 `/ade-home-3d/vendor/three.module.js`。`homepage/mascot-motion.js` 接管 `#welcomeView .welcome-character` 并保留 `adeAvatar` 接口。首页图片地址使用 `/ade-home-3d/ade-poster.webp`。首次显示或点击时播放问候，平时使用待机表情。首页对话框发来的听、想、答状态驱动角色表情，回答的张口幅度跟随语音。收到 `polite:reading-complete` 后，角色回到可见首页时以微笑点头回应。
 
 ## 双桨舞
 
