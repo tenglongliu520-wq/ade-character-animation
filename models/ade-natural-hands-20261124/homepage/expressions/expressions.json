@@ -1,0 +1,32 @@
+[
+  {
+    "id": "greeting", "label": "初见问候", "description": "抬眼、浅笑",
+    "head": [-0.055, 0.075, -0.065], "torsoPitch": 0.025,
+    "weights": {"smile": 0.70, "cheekLift": 0.51, "smileSquint": 0.22, "curiousLift": 0.14}
+  },
+  {
+    "id": "idle", "label": "安静待机", "description": "眼神放松、嘴角自然",
+    "head": [0, 0, 0], "torsoPitch": 0,
+    "weights": {"smile": 0.20, "cheekLift": 0.10}
+  },
+  {
+    "id": "listening", "label": "认真倾听", "description": "目光回正、稍微前倾",
+    "head": [0.086, 0, -0.050], "torsoPitch": 0.082,
+    "weights": {"smile": 0.12, "cheekLift": 0.03, "curiousLift": 0.20}
+  },
+  {
+    "id": "thinking", "label": "稍作思考", "description": "微偏头、视线移开",
+    "head": [-0.065, -0.115, 0.205], "torsoPitch": 0,
+    "weights": {"smile": 0.03, "curiousLift": 0.57, "glanceRight": 0.70}
+  },
+  {
+    "id": "speaking", "label": "开口回答", "description": "看向用户、自然张口",
+    "head": [-0.01, 0.035, 0.02], "torsoPitch": 0.024,
+    "weights": {"smile": 0.44, "smileOpen": 0.82, "cheekLift": 0.33, "curiousLift": 0.11}
+  },
+  {
+    "id": "completed", "label": "练习完成", "description": "笑意加深、轻点头",
+    "head": [0.105, -0.02, -0.07], "torsoPitch": 0.04,
+    "weights": {"smile": 0.96, "smileOpen": 0.36, "cheekLift": 0.70, "smileSquint": 0.67, "blink": 0.25}
+  }
+]
