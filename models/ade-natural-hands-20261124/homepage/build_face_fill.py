@@ -1,4 +1,4 @@
-"""Add a localized fill mask to the homepage Ade model's projected face UVs."""
+"""Add a soft frontal fill mask to the homepage Ade model's projected face UVs."""
 
 import argparse
 import io
@@ -24,7 +24,9 @@ def create_fill_texture():
     rows = []
     for y in range(size):
         reference_y = y * 950 / (size - 1)
-        opacity = smoothstep(345, 391, reference_y) * (1 - smoothstep(432, 460, reference_y))
+        frontal = 0.46 * smoothstep(240, 296, reference_y)
+        lower = 0.54 * smoothstep(340, 388, reference_y)
+        opacity = (frontal + lower) * (1 - smoothstep(432, 460, reference_y))
         rows.extend(round(255 * opacity * column) for column in columns)
     texture = Image.frombytes("L", (size, size), bytes(rows))
     data = io.BytesIO()
@@ -51,10 +53,10 @@ def build(source, destination):
     view_index = len(model["bufferViews"])
     model["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(mask)})
     image_index = len(model["images"])
-    model["images"].append({"name": "Lower face fill mask", "mimeType": "image/png", "bufferView": view_index})
+    model["images"].append({"name": "Soft frontal face fill mask", "mimeType": "image/png", "bufferView": view_index})
     face["emissiveTexture"] = {"index": len(model["textures"])}
     model["textures"].append({"source": image_index})
-    face["emissiveFactor"] = [0.105, 0.135, 0.15]
+    face["emissiveFactor"] = [0.145, 0.178, 0.198]
 
     binary += mask + bytes(-len(mask) % 4)
     model["buffers"][0]["byteLength"] = len(binary)
