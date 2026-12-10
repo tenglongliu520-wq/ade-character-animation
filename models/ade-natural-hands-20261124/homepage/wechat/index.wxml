@@ -1,0 +1,54 @@
+<template name="adePortrait">
+  <view class="ade-motion-window {{size}}" aria-label="阿德" bindtap="greetAvatar">
+    <image wx:if="{{motion}}" class="ade-motion-sheet" src="./ade-motion/{{motion}}.png" mode="scaleToFill" style="left:{{frameLeft}}%;top:{{frameTop}}%;" aria-hidden="true" />
+    <image wx:else class="ade-motion-poster" src="./ade-poster.png" mode="aspectFit" aria-hidden="true" />
+  </view>
+</template>
+<view class="home">
+  <view wx:if="{{!messages.length}}" class="hero">
+    <template is="adePortrait" data="{{size: 'portrait', motion, frameLeft, frameTop}}" />
+    <view><image class="brand-mark" src="./brand.png" mode="aspectFit" aria-hidden="true" /><text class="headline">难开口的话，<text class="headline-line">阿德陪你说</text></text><text class="greeting">我在听，慢慢说。</text></view>
+  </view>
+
+  <view class="chat">
+    <view wx:if="{{messages.length || busy}}" class="chat-header">
+      <template is="adePortrait" data="{{size: 'chat-portrait', motion, frameLeft, frameTop}}" /><text class="chat-title">阿德</text>
+      <text class="connection" wx:if="{{busy}}">正在回复…</text>
+      <button wx:if="{{messages.length}}" class="reset" disabled="{{busy}}" bindtap="clear">重新聊</button>
+    </view>
+    <scroll-view wx:if="{{messages.length}}" class="messages" scroll-y scroll-into-view="{{scrollTo}}">
+      <view wx:for="{{messages}}" wx:key="id" id="{{item.id}}" class="message {{item.role}}">
+        <text class="speaker">{{item.role === 'user' ? '你' : '阿德'}}</text>
+        <text selectable>{{item.content}}</text>
+      </view>
+    </scroll-view>
+
+    <view id="guide-home-chat" class="composer">
+      <textarea class="draft" value="{{draft}}" maxlength="800" disabled="{{busy}}" placeholder="说说遇到了什么…" placeholder-class="placeholder" bindinput="editDraft" bindfocus="focusDraft" bindblur="blurDraft" />
+      <view class="composer-actions">
+        <button wx:if="{{busy}}" class="stop" bindtap="stop">停止</button>
+        <button wx:else class="send" disabled="{{!canSend}}" bindtap="send">发送</button>
+      </view>
+    </view>
+    <text class="notice" wx:if="{{notice}}" aria-live="polite">{{notice}}</text>
+    <view class="offline-help" wx:if="{{offlineHelp}}">
+      <block wx:if="{{suggestion}}">
+        <text class="speaker">本地参考 · {{suggestion.title}}</text>
+        <text selectable>{{suggestion.reply}}</text>
+        <button class="offline-link" bindtap="openSuggestion">查看完整话术</button>
+      </block>
+      <button wx:else class="offline-link" bindtap="searchScenes">去找场景话术</button>
+    </view>
+    <text class="disclaimer">AI 回复仅供参考，请勿输入敏感信息。</text>
+    <view wx:if="{{!messages.length && !busy && (!canSend || selectedStarter) && !notice}}" class="starters">
+      <text class="starters-title">可以这样开口</text>
+      <view class="starter-list">
+        <button wx:for="{{starters}}" wx:key="*this" class="starter {{selectedStarter === item ? 'starter-selected' : ''}}" data-starter="{{item}}" bindtap="selectStarter">
+          <text>{{item}}</text><text class="starter-arrow" aria-hidden="true">›</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<onboarding-overlay id="onboarding" bind:act="guideAct" bind:dismiss="guideDismiss" />
