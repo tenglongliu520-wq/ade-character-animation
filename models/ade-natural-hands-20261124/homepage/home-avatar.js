@@ -118,6 +118,11 @@ export class HomeAdeAvatar {
   setState(mode) {
     const next = ['listen', 'talk', 'think', 'idle'].includes(mode) ? mode : 'idle';
     const changed = next !== this.mode;
+    if (changed && this.mode === 'talk') {
+      for (const { name, index, node } of this.faceChannels || []) {
+        if (name === 'smileOpen') node.morphTargetInfluences[index] = 0;
+      }
+    }
     this.mode = next;
     if (changed) {
       this.modeAt = this.time;
@@ -160,6 +165,16 @@ export class HomeAdeAvatar {
     this.lastIdlePose = id;
     this.expressionCue = { id, elapsed: 0, duration: 1.18 };
     this.resetIdleTimer();
+  }
+
+  speechFrame(now) {
+    if (this.mode !== 'talk') return { open: 0, spread: 0 };
+    if (!this.chatFrame?.isConnected) this.chatFrame = document.querySelector('#adeHomeChat iframe');
+    try {
+      const sample = this.chatFrame?.contentWindow?.adeSpeechFrame?.();
+      if (sample) return sample;
+    } catch { /* Cross-origin embeds use the validated message channel. */ }
+    return { open: now - this.speech.at < 120 ? this.speech.level : 0, spread: 0 };
   }
 
   setSpeechLevel(level) {
@@ -217,12 +232,16 @@ export class HomeAdeAvatar {
     const elapsed = cue?.elapsed ?? 0;
     const envelope = cue ? SMOOTH(elapsed / .14) * SMOOTH((cue.duration - elapsed) / .21) : 1;
     const blink = Math.max(0, 1 - Math.abs((this.time % 4.8) - 4.55) / .11);
-    const speech = now - this.speech.at < 240 ? this.speech.level : 0;
+    const speech = this.speechFrame(now);
     for (const { name, index, node } of this.faceChannels) {
       const baseWeight = base.weights[name] ?? 0;
       let target = baseWeight + ((pose.weights[name] ?? 0) - baseWeight) * envelope;
       if (name === 'blink') target = Math.max(target, blink);
-      if (name === 'smileOpen' && this.mode === 'talk') target *= speech;
+      if (name === 'smileOpen' && this.mode === 'talk') {
+        node.morphTargetInfluences[index] = speech.open;
+        continue;
+      }
+      if (name === 'smile' && this.mode === 'talk') target = .27 + speech.open * .26 + speech.spread * .42;
       const values = node.morphTargetInfluences;
       values[index] += (target - values[index]) * blend;
     }
@@ -252,7 +271,7 @@ export class HomeAdeAvatar {
   tick(now) {
     this.frame = 0;
     const moving = !this.paused && !this.media.matches && !document.hidden && this.visible;
-    if (moving && this.last && now - this.last < 31) {
+    if (moving && this.mode !== 'talk' && this.last && now - this.last < 31) {
       this.schedule();
       return;
     }
