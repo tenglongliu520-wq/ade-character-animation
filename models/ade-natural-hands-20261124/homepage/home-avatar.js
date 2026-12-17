@@ -1,3 +1,4 @@
+import { createMouth } from './speech-mouth.js?v=20261217-visemes';
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 
@@ -87,6 +88,7 @@ export class HomeAdeAvatar {
 
   modelAttach(result) {
     this.model = result.scene;
+    this.poseMouth = createMouth(this.model);
     this.scene.add(this.model);
     this.head = this.model.getObjectByName('Head_expression_pivot');
     this.torso = this.model.getObjectByName('Upper_body_balance');
@@ -233,6 +235,7 @@ export class HomeAdeAvatar {
     const envelope = cue ? SMOOTH(elapsed / .14) * SMOOTH((cue.duration - elapsed) / .21) : 1;
     const blink = Math.max(0, 1 - Math.abs((this.time % 4.8) - 4.55) / .11);
     const speech = this.speechFrame(now);
+    this.poseMouth?.(this.mode === 'talk', speech);
     for (const { name, index, node } of this.faceChannels) {
       const baseWeight = base.weights[name] ?? 0;
       let target = baseWeight + ((pose.weights[name] ?? 0) - baseWeight) * envelope;
