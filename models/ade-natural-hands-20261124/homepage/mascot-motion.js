@@ -14,7 +14,7 @@
   playAction(name){return renderer?.playAction(name)??false;}
  };
  host.adeAvatar=avatar;host.dataset.motionState='loading';
- const ready=import('/ade-home-3d/home-avatar.js?v=20261217-lips').then(async({HomeAdeAvatar})=>{
+ const ready=import('/ade-home-3d/home-avatar.js?v=20261217-visemes').then(async({HomeAdeAvatar})=>{
   const next=new HomeAdeAvatar(button,avatar.media);
   try{await next.ready;}catch(error){next.destroy();throw error;}
   renderer=next;
