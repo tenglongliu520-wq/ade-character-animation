@@ -1,0 +1,1 @@
+Ade B+ 2.8 base views, 2026-12-18. Rendered from homepage V85 ade-c61c579 using the B+ 20261214 mannequin and the 11bc9076 profile update. Idle smile, no hair or clothing.
