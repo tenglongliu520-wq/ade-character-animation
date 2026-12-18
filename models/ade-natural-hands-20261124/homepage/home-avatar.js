@@ -88,6 +88,7 @@ export class HomeAdeAvatar {
 
   modelAttach(result) {
     this.model = result.scene;
+    blendAdeProfile(THREE, this.model);
     this.poseMouth = createMouth(this.model);
     this.scene.add(this.model);
     this.head = this.model.getObjectByName('Head_expression_pivot');
@@ -311,5 +312,61 @@ export class HomeAdeAvatar {
     this.mixer?.stopAllAction();
     this.renderer.dispose();
     this.renderer.domElement.remove();
+  }
+}
+
+function blendAdeProfile(T, root) {
+  const face = root.getObjectByName('Soft_tapered_face');
+  const head = root.getObjectByName('Head_expression_pivot');
+  if (!face || !head || head.getObjectByName('Temple_sweep')) return;
+  // The rear UV island samples a single unlit texel. Continue the front
+  // projection across the seam and fade only the fill in head-local depth.
+  if (face.material.emissiveMap) {
+    const { position, uv } = face.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      if (uv.getY(i) > .95) uv.setXY(i, .42 + .52 * position.getX(i), .3125 - .395 * position.getY(i));
+    }
+    uv.needsUpdate = true;
+    face.material.onBeforeCompile = shader => {
+      shader.vertexShader = 'varying float faceDepth;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\nfaceDepth = position.z;');
+      shader.fragmentShader = 'varying float faceDepth;\n' + shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(1.0,0.723,0.63), diffuseColor.rgb, smoothstep(-0.115,0.10,faceDepth));').replace(
+        '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= smoothstep(-0.115, 0.145, faceDepth);');
+    };
+  }
+  // Sweep overlapping tapered locks around the skull, above the ear.
+  root.updateMatrixWorld(true);
+  const local = head.matrixWorld.clone().invert().multiply(root.matrixWorld);
+  const material = root.getObjectByName('Reference_layered_hair').material;
+  for (const side of [-1, 1]) {
+    const vertices = [], colors = [], indices = [];
+    for (let layer = 0; layer < 5; layer++) {
+      const start = vertices.length / 3;
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48, arc = Math.sin(Math.PI * t);
+        const z = .197 - .432 * t;
+        const y = 1.692 + layer * .039 + .017 * Math.cos(6 * t + layer * .8) - .035 * t;
+        const x = .308 - 1.05 * z * z + .009 * Math.sin(layer * .9);
+        for (let j = 0; j < 24; j++) {
+          const angle = j * Math.PI / 12;
+          const radius = Math.pow(Math.max(.0001, arc), .62);
+          vertices.push(side * (x + .051 * radius * Math.cos(angle)), y + .064 * radius * Math.sin(angle), z);
+          const shade = .76 + .15 * Math.cos(6 * angle + 2 * t) + .09 * Math.sin(14 * t + layer);
+          colors.push(.115 * shade, .033 * shade, .016 * shade);
+          if (!i) continue;
+          const a = start + i * 24 + j, b = start + i * 24 + (j + 1) % 24;
+          if (side > 0) indices.push(a-24,a,b,b,b-24,a-24);
+          else indices.push(a-24,b,a,a-24,b-24,b);
+        }
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+    geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    const lock = new T.Mesh(geo.applyMatrix4(local), material);
+    lock.name = 'Temple_sweep';
+    head.add(lock);
   }
 }

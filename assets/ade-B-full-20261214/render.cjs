@@ -1,9 +1,9 @@
 const {chromium}=require('playwright'),fs=require('fs');
 (async()=>{
-const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const b=await chromium.launch({channel:'msedge',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
 const p=await b.newPage();p.on('console',m=>{if(m.type()==='log')console.log(m.text())});
-await p.route('http://local.test/**',r=>{let s=new URL(r.request().url()).pathname;return s=='/'?r.fulfill({contentType:'text/html',body:'<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><div style="width:300px;height:435px"></div>'}):r.fulfill({path:'preview'+s})});
+await p.route('http://local.test/**',r=>{let s=new URL(r.request().url()).pathname;return s=='/'?r.fulfill({contentType:'text/html',body:'<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><div style="width:300px;height:435px"></div>'}):r.fulfill({path:(process.argv[2]||'preview')+s})});
 await p.goto('http://local.test/');
 let dir='rendered';fs.mkdirSync(dir,{recursive:true});
 for(let k=0;k<1;k++){
@@ -66,10 +66,7 @@ root.traverse(o=>{if(!o.isMesh)return;
 if(/Soft_ear|nose|eyelid|hand|^Neck/i.test(o.name))o.material=mat;
 if(/brow|smile/.test(o.name)){let geo=o.geometry.clone(),center=new T.Box3().setFromObject(o,true).getCenter(new T.Vector3());geo.applyMatrix4(o.matrixWorld);geo.translate(-center.x,-center.y,-center.z);geo.scale(1.04,1.22,1);geo.translate(center.x,center.y,center.z+.001);geo.applyMatrix4(o.matrixWorld.clone().invert());o.geometry=geo}
 });
-for(let side of [-1,1]){
-let lock=new T.Mesh(new T.SphereGeometry(1,48,36),new T.MeshStandardMaterial({color:0x572b1c,roughness:.83}));
-lock.scale.set(.047,.122,.152);lock.position.set(side*.268,1.715,-.015);lock.rotation.x=.07;root.add(lock);root.updateMatrixWorld(true);head.attach(lock);
-}
+// Temple sweeps are attached by HomeAdeAvatar.
 root.scale.set(w,sy,w);root.position.y=-foot*sy;root.updateMatrixWorld(true);
 shift.matrixAutoUpdate=false;shift.matrix.copy(shift.parent.matrixWorld).invert().multiply(new T.Matrix4().makeTranslation(0,delta-foot,0)).multiply(M);root.updateMatrixWorld(true);
 let h=new T.Box3().setFromObject(root,true).max.y;
