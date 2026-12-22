@@ -10,8 +10,6 @@
  const chatLink=new URL('/ade-chat.html?embed=1',location.href).href;
  chat.innerHTML='<div class="home-chat-toolbar"><span id="homeChatService" role="status">正在连接阿德…</span><button type="button" id="homeChatClear" disabled>重新聊</button></div><div class="home-chat-stage"><div class="home-chat-connection" role="status"><img src="/expressions/nod.webp" alt=""><strong>正在连接阿德…</strong><p>正在打开对话框，请稍等。</p><button type="button" class="home-chat-retry" hidden>重新连接</button></div><iframe title="和阿德智能对话" referrerpolicy="no-referrer" loading="eager" allow="microphone; autoplay" hidden></iframe></div>';
  chat.querySelector('iframe').src=chatLink;
- const puppetActions=home.querySelector('.mascot-actions');
- if(puppetActions){const details=document.createElement('details');details.className='home-avatar-actions';const summary=document.createElement('summary');summary.textContent='小动作';puppetActions.before(details);details.append(summary,puppetActions);}
  const companion=document.createElement('aside');companion.className='home-companion';companion.setAttribute('aria-label','阿德陪伴');
  const character=home.querySelector('.welcome-character');
  const privacy=document.createElement('small');privacy.className='home-privacy';privacy.textContent='文字经加密连接发送给问答服务。语音识别可能由浏览器在线处理，请勿提供敏感信息。';

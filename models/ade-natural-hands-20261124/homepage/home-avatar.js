@@ -6,6 +6,7 @@ const MODEL = new URL('./ade-c61c579.glb', import.meta.url).href;
 const EXPRESSIONS = new URL('./expressions/expressions.json', import.meta.url).href;
 const MODE_POSES = { idle: 'idle', listen: 'listening', think: 'thinking', talk: 'speaking' };
 const ACTION_POSES = { hello: 'greeting', think: 'thinking', complete: 'completed' };
+const IDLE_ACTIONS = ['think', 'turn', 'spin'];
 const IDLE_POSES = ['idleGlance', 'idleTilt', 'idleLift', 'idleSmile'];
 const REACTIONS = { surprised: .58, concerned: 1.14, encouraging: .96, textReply: .78 };
 const SMOOTH = (value) => {
@@ -23,6 +24,8 @@ export class HomeAdeAvatar {
     this.time = 0;
     this.drafting = false;
     this.modeAt = 0;
+    this.idleActionIndex = 0;
+    this.nextIdleIsAction = true;
     this.idleAt = 8 + Math.random() * 7;
     this.speech = { level: 0, at: 0 };
     this.frame = 0;
@@ -143,6 +146,7 @@ export class HomeAdeAvatar {
   setDrafting(drafting) {
     if (this.drafting === drafting) return;
     this.drafting = drafting;
+    if (drafting && this.active?.automatic) this.finishAction();
     if (drafting && IDLE_POSES.includes(this.expressionCue?.id)) this.expressionCue = null;
     this.resetIdleTimer();
   }
@@ -163,6 +167,14 @@ export class HomeAdeAvatar {
       if (this.expressionCue.elapsed >= this.expressionCue.duration) this.expressionCue = null;
     }
     if (this.mode !== 'idle' || this.drafting || this.active || this.expressionCue || this.time < this.idleAt) return;
+    // Share one idle timer with the facial cues so motions never overlap.
+    if (this.nextIdleIsAction && this.playAction(IDLE_ACTIONS[this.idleActionIndex])) {
+      this.active.automatic = true;
+      this.idleActionIndex = (this.idleActionIndex + 1) % IDLE_ACTIONS.length;
+      this.nextIdleIsAction = false;
+      return;
+    }
+    this.nextIdleIsAction = true;
     const choices = IDLE_POSES.filter((id) => id !== this.lastIdlePose);
     const id = choices[Math.floor(Math.random() * choices.length)];
     this.lastIdlePose = id;
